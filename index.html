@@ -1,0 +1,771 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LI Program Tracker – 14 Week Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --green:#1D9E75;--green-l:#EAF3DE;--green-m:#9FE1CB;--green-d:#0F6E56;
+  --amber:#EF9F27;--amber-l:#FAEEDA;--coral:#D85A30;--coral-l:#FAECE7;
+  --blue:#2D7DD2;--blue-l:#E8F1FB;
+  --bg:#F4F3EF;--surface:#FFFFFF;
+  --border:rgba(0,0,0,0.07);--border-m:rgba(0,0,0,0.13);
+  --text:#1A1A18;--muted:#767670;--hint:#C0BEB8;
+  --r:14px;--r-sm:8px;
+  --shadow:0 1px 3px rgba(0,0,0,0.05),0 4px 14px rgba(0,0,0,0.04);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6;}
+
+/* ── HEADER ── */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;position:sticky;top:0;z-index:200;}
+.hdr-in{max-width:700px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:58px;gap:10px;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-ic{width:34px;height:34px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;font-family:'DM Mono',monospace;letter-spacing:-0.5px;}
+.logo-t{font-weight:600;font-size:15px;}
+.logo-s{font-size:11px;color:var(--muted);}
+.hdr select{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;border:1px solid var(--border-m);border-radius:var(--r-sm);padding:6px 10px;background:var(--bg);color:var(--text);cursor:pointer;outline:none;}
+
+/* ── MAIN ── */
+.main{max-width:700px;margin:0 auto;padding:18px 14px 90px;}
+
+/* ── TABS ── */
+.tabs{display:flex;background:var(--surface);border-radius:var(--r);padding:4px;gap:2px;margin-bottom:18px;box-shadow:var(--shadow);overflow-x:auto;}
+.tab{flex:1;min-width:80px;padding:8px 10px;border:none;background:transparent;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .18s;text-align:center;white-space:nowrap;}
+.tab.active{background:var(--green);color:#fff;}
+.tab:hover:not(.active){color:var(--text);background:var(--bg);}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border-radius:var(--r);padding:16px 18px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--border);}
+.card-title{font-weight:600;font-size:14px;margin-bottom:3px;}
+.card-sub{font-size:12px;color:var(--muted);margin-bottom:12px;}
+.section{display:none;}.section.active{display:block;}
+
+/* ── METRICS ── */
+.mrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+.metric{background:var(--bg);border-radius:var(--r-sm);padding:12px 14px;border:1px solid var(--border);}
+.metric-l{font-size:10px;color:var(--muted);margin-bottom:2px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.metric-v{font-size:22px;font-weight:700;font-family:'DM Mono',monospace;}
+.metric-v.g{color:var(--green-d);}
+
+/* ── SETUP ── */
+.setup-card{background:linear-gradient(135deg,var(--green-l) 0%,#fff 70%);border:1px solid rgba(29,158,117,.18);}
+.setup-title{font-size:18px;font-weight:700;margin-bottom:6px;}
+.setup-hint{font-size:13px;color:var(--muted);margin-bottom:16px;}
+.field{margin-bottom:10px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;}
+.field input,.field select{width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 14px;border:1px solid var(--border-m);border-radius:var(--r-sm);background:var(--surface);color:var(--text);outline:none;transition:border-color .15s;}
+.field input:focus,.field select:focus{border-color:var(--green);}
+.input-row{display:flex;gap:8px;}
+.input-row .field{flex:1;margin:0;}
+.btn{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:10px 20px;border:none;border-radius:var(--r-sm);cursor:pointer;transition:all .15s;}
+.btn-p{background:var(--green);color:#fff;}.btn-p:hover{background:var(--green-d);}
+.btn-s{background:transparent;color:var(--muted);border:1px solid var(--border-m);font-size:13px;padding:7px 14px;}.btn-s:hover{color:var(--text);background:var(--bg);}
+.notice{font-size:12px;color:var(--muted);margin-top:10px;}
+
+/* ── TODAY BANNER ── */
+.today-banner{background:linear-gradient(135deg,var(--green) 0%,var(--green-d) 100%);color:#fff;border-radius:var(--r);padding:16px 18px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.tb-l{font-size:11px;opacity:.75;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.tb-s{font-size:30px;font-weight:700;font-family:'DM Mono',monospace;}
+.tb-sub{font-size:12px;opacity:.7;}
+
+/* ── IMPROVEMENT CARD ── */
+.improve-card{border-radius:var(--r);padding:14px 16px;margin-bottom:12px;border:1px solid;}
+.improve-up{background:#EAF3DE;border-color:rgba(29,158,117,.3);}
+.improve-same{background:#F4F3EF;border-color:var(--border-m);}
+.improve-down{background:#FAECE7;border-color:rgba(216,90,48,.25);}
+.improve-title{font-size:13px;font-weight:600;margin-bottom:4px;}
+.improve-body{font-size:12px;color:var(--muted);line-height:1.5;}
+.improve-note{font-size:12px;margin-top:8px;padding:8px 12px;background:rgba(255,255,255,.6);border-radius:var(--r-sm);font-style:italic;color:var(--text);}
+
+/* ── DAY STRIP ── */
+.day-strip{display:flex;gap:5px;margin-bottom:6px;}
+.day-pill{flex:1;height:38px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--bg);font-size:9px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:.3px;gap:1px;}
+.day-pill .sc{font-size:13px;font-weight:700;font-family:'DM Mono',monospace;color:var(--muted);}
+.day-pill.today{border-color:var(--green);background:var(--green-l);color:var(--green-d);}
+.day-pill.today .sc{color:var(--green-d);}
+.day-pill.full{background:var(--green);border-color:var(--green);color:#fff;}
+.day-pill.full .sc{color:#fff;}
+.day-pill.partial{background:var(--amber-l);border-color:var(--amber);color:#633806;}
+.day-pill.partial .sc{color:#633806;}
+
+/* ── HABITS ── */
+.habit-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+@media(max-width:420px){.habit-grid{grid-template-columns:1fr;}}
+.hbt{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1px solid var(--border-m);border-radius:var(--r-sm);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:12.5px;color:var(--text);cursor:pointer;text-align:left;transition:all .15s;line-height:1.35;}
+.hbt:hover{border-color:var(--green-m);}
+.hbt.done{background:var(--green-l);border-color:rgba(29,158,117,.35);color:var(--green-d);}
+.hbt-chk{width:20px;height:20px;flex-shrink:0;border-radius:50%;border:1.5px solid var(--border-m);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;transition:all .15s;margin-top:1px;}
+.hbt.done .hbt-chk{background:var(--green);border-color:var(--green);}
+
+/* ── BONUS ── */
+.bonus-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;}
+.bonus-row:last-child{border:none;padding-bottom:0;}
+.bonus-l{font-size:13px;flex:1;}
+.bonus-pts{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap;}
+.chip{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;padding:5px 13px;border-radius:20px;border:1px solid var(--border-m);background:var(--surface);color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff;}
+
+/* ── LEADERBOARD ── */
+.lb-card{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface);border-radius:var(--r);border:1px solid var(--border);margin-bottom:9px;box-shadow:var(--shadow);}
+.lb-card.me{border-color:rgba(29,158,117,.4);background:linear-gradient(135deg,var(--green-l) 0%,#fff 70%);}
+.lb-rank{font-size:20px;min-width:34px;text-align:center;}
+.lb-info{flex:1;min-width:0;}
+.lb-name{font-weight:600;font-size:14px;}
+.lb-det{font-size:11px;color:var(--muted);margin-top:1px;}
+.lb-bar-w{height:5px;background:var(--bg);border-radius:3px;margin-top:5px;}
+.lb-bar{height:5px;border-radius:3px;background:var(--green);transition:width .4s;}
+.lb-sc{text-align:right;}
+.lb-sc-n{font-size:20px;font-weight:700;font-family:'DM Mono',monospace;color:var(--green-d);}
+.lb-sc-d{font-size:10px;color:var(--muted);}
+.medal{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:5px;vertical-align:middle;}
+.m-g{background:#FAEEDA;color:#633806;}.m-s{background:#F1EFE8;color:#444;}.m-b{background:var(--coral-l);color:#4A1B0C;}
+.batch-tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:10px;background:var(--blue-l);color:var(--blue);font-weight:600;margin-left:5px;vertical-align:middle;}
+
+/* ── PROGRESS ── */
+.week-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.wk-lbl{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;width:44px;flex-shrink:0;}
+.wk-bw{flex:1;height:9px;background:var(--bg);border-radius:5px;overflow:hidden;border:1px solid var(--border);}
+.wk-bf{height:9px;border-radius:5px;transition:width .4s;}
+.wk-val{font-size:11px;font-weight:600;font-family:'DM Mono',monospace;color:var(--muted);width:30px;text-align:right;flex-shrink:0;}
+.phase-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:14px 0 6px;}
+
+/* ── CHART ── */
+.chart-wrap{position:relative;height:200px;margin-top:10px;}
+
+/* ── REPORT ── */
+.report-card{border-radius:var(--r);padding:16px 18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:10px;}
+.report-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.report-name{font-weight:700;font-size:15px;}
+.report-score{font-size:22px;font-weight:700;font-family:'DM Mono',monospace;color:var(--green-d);}
+.report-section{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.report-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px;}
+.reason-item{font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);color:var(--text);}
+.reason-item:last-child{border:none;}
+.reason-item::before{content:"→ ";color:var(--green);font-weight:700;}
+.phase-btn{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;padding:6px 14px;border-radius:20px;border:1px solid var(--border-m);background:var(--surface);color:var(--muted);cursor:pointer;transition:all .15s;}
+.phase-btn.active{background:var(--text);color:#fff;border-color:transparent;}
+.phase-tabs{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap;}
+
+/* ── USER BAR ── */
+.user-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 0;margin-bottom:4px;}
+.user-pill{display:flex;align-items:center;gap:8px;background:var(--green-l);border:1px solid rgba(29,158,117,.22);border-radius:20px;padding:5px 14px 5px 8px;}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.user-name{font-size:13px;font-weight:600;color:var(--green-d);}
+.user-batch{font-size:11px;color:var(--green-d);opacity:.7;font-family:'DM Mono',monospace;}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px;}
+.div{border:none;border-top:1px solid var(--border);margin:6px 0 12px;}
+.alert{background:var(--bg);border-radius:var(--r-sm);padding:10px 14px;font-size:13px;color:var(--muted);margin-bottom:10px;border:1px solid var(--border);}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-in">
+    <div class="logo">
+      <div class="logo-ic">LI</div>
+      <div>
+        <div class="logo-t">LI Program Tracker</div>
+        <div class="logo-s">14-Week Challenge</div>
+      </div>
+    </div>
+    <select id="week-pick" onchange="changeWeek(this.value)"></select>
+  </div>
+</div>
+
+<div class="main">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('log',this)">Log Scores</button>
+    <button class="tab" onclick="switchTab('board',this)">Leaderboard</button>
+    <button class="tab" onclick="switchTab('mine',this)">My Progress</button>
+    <button class="tab" onclick="switchTab('report',this)">Phase Report</button>
+  </div>
+  <div id="tab-log" class="section active"></div>
+  <div id="tab-board" class="section"></div>
+  <div id="tab-mine" class="section"></div>
+  <div id="tab-report" class="section"></div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   WEEK CURRICULUM — real tasks from the doc
+   Each week has an array of daily task arrays.
+   weeks[w][day] = [tasks for that day]
+   We define week 1 from the uploaded doc;
+   weeks 2-14 use the standard 10-habit scoresheet.
+══════════════════════════════════════════════ */
+const STANDARD_HABITS = [
+  "Gratitude practice",
+  "Walk 10k steps (4-4-4-16)",
+  "Tape mouth during sleep",
+  "Green zone",
+  "Meditate 2 times",
+  "Kegels 3× a day",
+  "Breathe 5-5-5-5 ×3",
+  "Elixir ×2",
+  "Fasting 18-6",
+  "Challenge 24hr ×2"
+];
+
+// Week 1 actual tasks per day (from uploaded doc)
+const WEEK1_TASKS = {
+  0: [ // Sun (Day 1)
+    "Keep eating as before — no changes",
+    "Identify rules given to food patterns",
+    "Identify meanings behind food habits",
+    "5-5-5 breathing before every meal",
+    "Ask: am I thirsty or am I hungry?",
+    "Identify trans bite",
+    "Drink 6-8 glasses of water"
+  ],
+  1: [ // Mon (Day 2)
+    "Keep eating as before — no changes",
+    "Identify rules given to food patterns",
+    "Identify meanings behind food habits",
+    "5-5-5 breathing before every meal",
+    "Ask: am I thirsty or am I hungry?",
+    "Identify trans bite",
+    "Drink 6-8 glasses of water",
+    "Observe how you feel 20 mins after food",
+    "Watched video on observations"
+  ],
+  2: [ // Tue (Day 3)
+    "Watched video on Angel-Devil conversation",
+    "Keep eating as before — no changes",
+    "Identify rules given to food patterns",
+    "Identify meanings behind food habits",
+    "5-5-5 breathing before every meal",
+    "Ask: am I thirsty or am I hungry?",
+    "Identify trans bite",
+    "Drink 6-8 glasses of water",
+    "Observe how you feel 20 mins after food"
+  ],
+  3: [ // Wed (Day 4)
+    "Observe Angel-Devil conversation",
+    "Keep eating as before — no changes",
+    "Identify rules given to food patterns",
+    "Identify meanings behind food habits",
+    "5-5-5 breathing before every meal",
+    "Ask: am I thirsty or am I hungry?",
+    "Identify trans bite",
+    "Drink 6-8 glasses of water",
+    "Observe how you feel 20 mins after food"
+  ],
+  4: [ // Thu (Day 5)
+    "Watched video on Six types of hunger",
+    "Observe Angel-Devil conversation",
+    "Keep eating as before — no changes",
+    "Identify rules given to food patterns",
+    "Identify meanings behind food habits",
+    "5-5-5 breathing before every meal",
+    "Ask: am I thirsty or am I hungry?",
+    "Identify trans bite",
+    "Drink 6-8 glasses of water",
+    "Observe how you feel 20 mins after food"
+  ],
+  5: [ // Fri (Day 6) — same as Day 5 pattern
+    "Observe Angel-Devil conversation",
+    "Watch or review session material",
+    "Identify rules given to food patterns",
+    "Identify meanings behind food habits",
+    "5-5-5 breathing before every meal",
+    "Ask: am I thirsty or am I hungry?",
+    "Identify trans bite",
+    "Drink 6-8 glasses of water",
+    "Observe how you feel 20 mins after food"
+  ],
+  6: [ // Sat (Day 7)
+    "Weekly reflection on food patterns",
+    "Identify rules given to food patterns",
+    "Identify meanings behind food habits",
+    "5-5-5 breathing before every meal",
+    "Ask: am I thirsty or am I hungry?",
+    "Drink 6-8 glasses of water",
+    "Observe how you feel 20 mins after food",
+    "Note any changes observed this week"
+  ]
+};
+
+const BONUS = [
+  {label:"Attended live weekly meeting", pts:10, key:"meeting"},
+  {label:"Watched Intermittent Fasting recording", pts:8, key:"ifvid"},
+  {label:"Fellow appreciation done", pts:6, key:"fellow"}
+];
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MEDALS = ["🥇","🥈","🥉"];
+const MEDAL_CLS = ["g","s","b"];
+const MEDAL_LBL = ["Gold","Silver","Bronze"];
+// Phase end weeks
+const PHASES = [{label:"Phase 1", endWeek:5},{label:"Phase 2", endWeek:14},{label:"Phase 3", endWeek:18}];
+
+function getHabitsForWeekDay(week, day) {
+  if (week === 1) return WEEK1_TASKS[day] || WEEK1_TASKS[4];
+  return STANDARD_HABITS;
+}
+
+/* ══ STATE ══ */
+let S = { user:null, batch:"", week:1, data:{} };
+
+function ls(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch{return null;}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+function load(){
+  S.data = ls("li_data2") || {};
+  S.user = ls("li_user2") || null;
+  S.batch = ls("li_batch") || "";
+  S.week = ls("li_week2") || 1;
+  buildWeekPicker();
+  render();
+}
+function save(){ss("li_data2",S.data);}
+
+function buildWeekPicker(){
+  const sel = document.getElementById("week-pick");
+  sel.innerHTML = "";
+  for(let w=1;w<=14;w++){
+    const o=document.createElement("option");
+    o.value=w; o.textContent="Week "+w;
+    sel.appendChild(o);
+  }
+  sel.value = S.week;
+}
+
+function changeWeek(v){S.week=parseInt(v);ss("li_week2",S.week);render();}
+function switchTab(t,el){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("tab-"+t).classList.add("active");
+}
+function render(){renderLog();renderBoard();renderMine();renderReport();}
+
+/* ══ DATA HELPERS ══ */
+function wd(u,w){
+  if(!S.data[u])S.data[u]={};
+  if(!S.data[u][w])S.data[u][w]={days:{},bonus:{}};
+  return S.data[u][w];
+}
+function dayScore(u,w,d){
+  const r=wd(u,w);
+  if(!r.days[d])return 0;
+  return r.days[d].reduce((a,b)=>a+b,0);
+}
+function bonusScore(u,w){
+  const r=wd(u,w);
+  return BONUS.reduce((a,b)=>a+(r.bonus[b.key]?b.pts:0),0);
+}
+function weekScore(u,w){
+  const habits=getHabitsForWeekDay(w,0).length; // max per day
+  let s=0;
+  for(let d=0;d<7;d++)s+=dayScore(u,w,d);
+  return s+bonusScore(u,w);
+}
+function maxDayScore(w,d){return getHabitsForWeekDay(w,d).length;}
+function maxWeekScore(w){
+  let m=0;for(let d=0;d<7;d++)m+=maxDayScore(w,d);
+  return m+24; // +24 bonus
+}
+
+function allUsers(){return Object.keys(S.data);}
+function getUserBatch(u){return (S.data[u]&&S.data[u]._batch)||"";}
+
+/* ══ IMPROVEMENT ANALYSIS ══ */
+function getImprovement(u,w,day){
+  const today=dayScore(u,w,day);
+  const yesterday=day>0?dayScore(u,w,day-1):null;
+  const lastWeekDay=w>1?dayScore(u,w-1,day):null;
+  const habits=getHabitsForWeekDay(w,day);
+  const todayHabits=((wd(u,w).days[day])||[]);
+  const prevHabits=day>0?((wd(u,w).days[day-1])||[]):[];
+
+  // Which habits improved
+  const newDone=habits.filter((_,i)=>todayHabits[i]&&!prevHabits[i]);
+  const dropped=habits.filter((_,i)=>!todayHabits[i]&&prevHabits[i]);
+
+  let dir="same",msg="",note="";
+  if(yesterday===null){
+    dir="same"; msg="First entry — great start!";
+    if(today>0) note=`You completed ${today} out of ${habits.length} habits today. Keep going!`;
+  } else if(today>yesterday){
+    dir="up";
+    const diff=today-yesterday;
+    msg=`📈 Up ${diff} point${diff!==1?"s":""} from yesterday (${yesterday} → ${today})`;
+    if(newDone.length) note=`New habits completed: ${newDone.join(", ")}.`;
+  } else if(today<yesterday){
+    dir="down";
+    const diff=yesterday-today;
+    msg=`You scored ${diff} less than yesterday — that's okay, consistency wins.`;
+    if(dropped.length) note=`Try to keep up: ${dropped.join(", ")}.`;
+  } else {
+    msg="Same score as yesterday — solid consistency!";
+  }
+
+  let weekComp="";
+  if(lastWeekDay!==null){
+    if(today>lastWeekDay) weekComp=` You're also ahead of the same day last week (${lastWeekDay}).`;
+    else if(today<lastWeekDay) weekComp=` Last week you scored ${lastWeekDay} on this day — aim to match that!`;
+  }
+
+  return {dir, msg: msg+weekComp, note};
+}
+
+function getPhaseImprovement(u, startWeek, endWeek){
+  const weeks=[];
+  for(let w=startWeek;w<=endWeek;w++) weeks.push(weekScore(u,w));
+  const first=weeks.find(s=>s>0)||0;
+  const last=weeks.filter(s=>s>0).pop()||0;
+  const peak=Math.max(...weeks,0);
+  const peakWeek=weeks.indexOf(peak)+startWeek;
+  const avg=weeks.length?Math.round(weeks.reduce((a,b)=>a+b,0)/weeks.length):0;
+
+  // Find what changed
+  const reasons=[];
+  for(let w=startWeek+1;w<=endWeek;w++){
+    const prev=weekScore(u,w-1);
+    const cur=weekScore(u,w);
+    if(cur>prev){
+      // Find new habits
+      for(let d=0;d<7;d++){
+        const curH=wd(u,w).days[d]||[];
+        const prevH=wd(u,w-1).days[d]||[];
+        const habits=getHabitsForWeekDay(w,d);
+        habits.forEach((h,i)=>{
+          if(curH[i]&&!prevH[i]&&!reasons.includes(h)) reasons.push(h);
+        });
+      }
+      if(bonusScore(u,w)>bonusScore(u,w-1)) reasons.push("More bonus activities completed");
+    }
+  }
+  return {first, last, peak, peakWeek, avg, reasons:[...new Set(reasons)].slice(0,6), weeks};
+}
+
+/* ══ RENDER LOG ══ */
+function renderLog(){
+  const el=document.getElementById("tab-log");
+  if(!S.user){
+    el.innerHTML=`<div class="card setup-card">
+      <div class="setup-title">Welcome to LI Tracker 👋</div>
+      <div class="setup-hint">Enter your details to start logging. Your scores are visible to all participants.</div>
+      <div class="field"><label>Your Name</label>
+        <input type="text" id="name-in" placeholder="Full name..." onkeydown="if(event.key==='Enter')setUser()">
+      </div>
+      <div class="field"><label>Batch Number</label>
+        <input type="text" id="batch-in" placeholder="e.g. Batch 3" onkeydown="if(event.key==='Enter')setUser()">
+      </div>
+      <button class="btn btn-p" onclick="setUser()" style="width:100%;margin-top:4px;">Join Program</button>
+      <p class="notice">You only need to do this once per device.</p>
+    </div>`;
+    return;
+  }
+  const today=new Date().getDay();
+  const w=wd(S.user,S.week);
+  const habits=getHabitsForWeekDay(S.week,today);
+  const todaySc=dayScore(S.user,S.week,today);
+  const maxDay=maxDayScore(S.week,today);
+  const wkSc=weekScore(S.user,S.week);
+  const bonus=bonusScore(S.user,S.week);
+  const initials=S.user.split(" ").map(p=>p[0]).join("").toUpperCase().slice(0,2);
+  const improvement=getImprovement(S.user,S.week,today);
+
+  // Day strip
+  const strip=DAYS.map((d,i)=>{
+    const sc=dayScore(S.user,S.week,i);
+    const max=maxDayScore(S.week,i);
+    const isT=i===today;
+    const cls=isT?"today":sc===max&&sc>0?"full":sc>0?"partial":"";
+    return `<div class="day-pill ${cls}"><span>${d}</span><span class="sc">${sc}</span></div>`;
+  }).join("");
+
+  // Habits
+  const habitHtml=habits.map((h,hi)=>{
+    const done=!!(w.days[today]&&w.days[today][hi]);
+    return `<button class="hbt ${done?"done":""}" onclick="toggleHabit(${hi})">
+      <div class="hbt-chk">${done?"✓":""}</div><span>${h}</span>
+    </button>`;
+  }).join("");
+
+  // Bonus
+  const bonusHtml=BONUS.map(b=>{
+    const on=!!(w.bonus&&w.bonus[b.key]);
+    return `<div class="bonus-row">
+      <span class="bonus-l">${b.label}</span>
+      <span class="bonus-pts">+${b.pts}</span>
+      <button class="chip ${on?"on":""}" onclick="toggleBonus('${b.key}')">${on?"✓ Done":"Mark done"}</button>
+    </div>`;
+  }).join("");
+
+  // Improvement card
+  const impCls=improvement.dir==="up"?"improve-up":improvement.dir==="down"?"improve-down":"improve-same";
+  const impHtml=`<div class="improve-card ${impCls}">
+    <div class="improve-title">${improvement.dir==="up"?"🌱 You improved!":improvement.dir==="down"?"💪 Keep going":""} Day comparison</div>
+    <div class="improve-body">${improvement.msg}</div>
+    ${improvement.note?`<div class="improve-note">${improvement.note}</div>`:""}
+  </div>`;
+
+  el.innerHTML=`
+    <div class="user-bar">
+      <div class="user-pill">
+        <div class="avatar">${initials}</div>
+        <div>
+          <div class="user-name">${S.user}</div>
+          ${S.batch?`<div class="user-batch">${S.batch}</div>`:""}
+        </div>
+      </div>
+      <button class="btn btn-s" onclick="changeUser()">Switch</button>
+    </div>
+
+    <div class="today-banner">
+      <div>
+        <div class="tb-l">Today — ${DAYS[today]}, Week ${S.week}</div>
+        <div class="tb-s">${todaySc}<span style="font-size:15px;opacity:.6">/${maxDay}</span></div>
+        <div class="tb-sub">Week total: ${wkSc} pts</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;">Bonus pts</div>
+        <div style="font-size:26px;font-weight:700;font-family:'DM Mono',monospace;">${bonus}</div>
+        <div style="font-size:10px;opacity:.7;">of 24</div>
+      </div>
+    </div>
+
+    ${impHtml}
+
+    <div class="card" style="padding:13px 16px;">
+      <div class="card-sub" style="margin-bottom:8px;">Week ${S.week} — all 7 days</div>
+      <div class="day-strip">${strip}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Today's tasks — ${DAYS[today]}</div>
+      <div class="card-sub">Tap each task to mark complete (Week ${S.week} tasks)</div>
+      <div class="habit-grid">${habitHtml}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Weekly bonus points</div>
+      <div class="div"></div>
+      ${bonusHtml}
+    </div>
+
+    <div class="mrow">
+      <div class="metric"><div class="metric-l">Today</div><div class="metric-v g">${todaySc}/${maxDay}</div></div>
+      <div class="metric"><div class="metric-l">Week ${S.week}</div><div class="metric-v">${wkSc}</div></div>
+      <div class="metric"><div class="metric-l">Bonus</div><div class="metric-v">${bonus}/24</div></div>
+    </div>`;
+}
+
+/* ══ RENDER BOARD ══ */
+function renderBoard(){
+  const el=document.getElementById("tab-board");
+  const users=allUsers();
+  if(!users.length){el.innerHTML=`<div class="empty">No participants yet. Be the first!</div>`;return;}
+
+  const scores=users.map(u=>({
+    name:u, batch:getUserBatch(u),
+    score:weekScore(u,S.week),
+    streak:(()=>{
+      let str=0,t=new Date().getDay();
+      for(let d=t;d>=0;d--){if(dayScore(u,S.week,d)>0)str++;else break;}
+      return str;
+    })(),
+    best:(()=>{let b=0;for(let d=0;d<7;d++)b=Math.max(b,dayScore(u,S.week,d));return b;})()
+  })).sort((a,b)=>b.score-a.score);
+
+  const rows=scores.map((p,i)=>{
+    const mx=maxWeekScore(S.week);
+    const pct=mx?Math.round((p.score/mx)*100):0;
+    const isMe=p.name===S.user;
+    const medal=i<3?`<span class="medal m-${MEDAL_CLS[i]}">${MEDAL_LBL[i]}</span>`:"";
+    const batTag=p.batch?`<span class="batch-tag">${p.batch}</span>`:"";
+    return `<div class="lb-card ${isMe?"me":""}">
+      <div class="lb-rank">${MEDALS[i]||"#"+(i+1)}</div>
+      <div class="lb-info">
+        <div class="lb-name">${p.name}${isMe?" (you)":""}${medal}${batTag}</div>
+        <div class="lb-det">Streak: ${p.streak}d · Best day: ${p.best}</div>
+        <div class="lb-bar-w"><div class="lb-bar" style="width:${pct}%"></div></div>
+      </div>
+      <div class="lb-sc">
+        <div class="lb-sc-n">${p.score}</div>
+        <div class="lb-sc-d">pts</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  el.innerHTML=`<div style="font-size:13px;color:var(--muted);margin-bottom:12px;">${scores.length} participants — Week ${S.week}</div>${rows}`;
+}
+
+/* ══ RENDER MINE ══ */
+let myChart=null;
+function renderMine(){
+  const el=document.getElementById("tab-mine");
+  if(!S.user){el.innerHTML=`<div class="empty">Set your name in "Log Scores" to see your progress.</div>`;return;}
+
+  const allW=Array.from({length:14},(_,i)=>weekScore(S.user,i+1));
+  const best=Math.max(...allW,0);
+  const total=allW.reduce((a,b)=>a+b,0);
+  const done=allW.filter(x=>x>0).length;
+  const avg=done?Math.round(total/done):0;
+
+  // Phase bar sections
+  const phaseRanges=[[1,5],[6,14]]; // adjust if 18 weeks added
+  let barsHtml="";
+  [[1,5,"Phase 1"],[6,14,"Phase 2"]].forEach(([s,e,lbl])=>{
+    barsHtml+=`<div class="phase-label">${lbl} — Weeks ${s}–${e}</div>`;
+    for(let w=s;w<=e;w++){
+      const sc=allW[w-1];
+      const mx=maxWeekScore(w);
+      const pct=mx?Math.round((sc/mx)*100):0;
+      const isCur=w===S.week;
+      const color=sc>=90?"#1D9E75":sc>=70?"#5DCAA5":sc>=40?"#EF9F27":sc>0?"#F0997B":"#E5E3DC";
+      barsHtml+=`<div class="week-row">
+        <div class="wk-lbl">Wk ${w}</div>
+        <div class="wk-bw" style="${isCur?"border-color:var(--green);":""}">
+          <div class="wk-bf" style="width:${pct}%;background:${color};"></div>
+        </div>
+        <div class="wk-val" style="${isCur?"color:var(--green-d);font-weight:700;":""}">${sc>0?sc:"–"}</div>
+      </div>`;
+    }
+  });
+
+  el.innerHTML=`
+    <div class="mrow">
+      <div class="metric"><div class="metric-l">Total pts</div><div class="metric-v g">${total}</div></div>
+      <div class="metric"><div class="metric-l">Best week</div><div class="metric-v">${best||"–"}</div></div>
+      <div class="metric"><div class="metric-l">Avg/week</div><div class="metric-v">${avg||"–"}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Progress chart</div>
+      <div class="card-sub">Your weekly score over all 14 weeks</div>
+      <div class="chart-wrap"><canvas id="myChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Week-by-week breakdown</div>
+      <div class="card-sub">Current week highlighted · Color = performance level</div>
+      <div style="margin-top:6px;">${barsHtml}</div>
+    </div>`;
+
+  // Draw chart
+  requestAnimationFrame(()=>{
+    const ctx=document.getElementById("myChart");
+    if(!ctx)return;
+    if(myChart)myChart.destroy();
+    myChart=new Chart(ctx,{
+      type:"line",
+      data:{
+        labels:Array.from({length:14},(_,i)=>"W"+(i+1)),
+        datasets:[{
+          label:"Score",
+          data:allW,
+          borderColor:"#1D9E75",
+          backgroundColor:"rgba(29,158,117,0.08)",
+          borderWidth:2.5,
+          pointBackgroundColor:"#1D9E75",
+          pointRadius:4,
+          pointHoverRadius:6,
+          fill:true,
+          tension:0.35
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`Score: ${c.raw}`}}},
+        scales:{
+          y:{beginAtZero:true,grid:{color:"rgba(0,0,0,0.04)"},ticks:{font:{family:"DM Mono",size:11},color:"#767670"}},
+          x:{grid:{display:false},ticks:{font:{family:"DM Mono",size:11},color:"#767670"}}
+        }
+      }
+    });
+  });
+}
+
+/* ══ RENDER REPORT ══ */
+let activePhase=0;
+function renderReport(){
+  const el=document.getElementById("tab-report");
+  const users=allUsers();
+
+  const phaseTabs=PHASES.map((p,i)=>`<button class="phase-btn ${i===activePhase?"active":""}" onclick="setPhase(${i})">${p.label} (Wk 1–${p.endWeek})</button>`).join("");
+
+  if(!users.length){
+    el.innerHTML=`<div class="phase-tabs">${phaseTabs}</div><div class="empty">No participant data yet.</div>`;
+    return;
+  }
+
+  const phase=PHASES[activePhase];
+  const startWeek=activePhase===0?1:PHASES[activePhase-1].endWeek+1;
+  const endWeek=phase.endWeek;
+
+  const cards=users.map(u=>{
+    const imp=getPhaseImprovement(u,startWeek,endWeek);
+    const batch=getUserBatch(u);
+    const trend=imp.last>imp.first?"↑ Improving":imp.last<imp.first?"↓ Needs attention":"→ Consistent";
+    const trendColor=imp.last>imp.first?"var(--green-d)":imp.last<imp.first?"var(--coral)":"var(--amber)";
+    const reasonsHtml=imp.reasons.length
+      ? imp.reasons.map(r=>`<div class="reason-item">${r}</div>`).join("")
+      : `<div class="reason-item" style="color:var(--muted);">Keep logging daily to generate insights</div>`;
+    return `<div class="report-card">
+      <div class="report-header">
+        <div>
+          <div class="report-name">${u}${batch?` <span class="batch-tag">${batch}</span>`:""}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">${phase.label} · Weeks ${startWeek}–${endWeek}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="report-score">${imp.avg}<span style="font-size:14px;color:var(--muted)"> avg</span></div>
+          <div style="font-size:12px;color:${trendColor};font-weight:600;">${trend}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div class="metric" style="flex:1;min-width:80px;"><div class="metric-l">Start</div><div class="metric-v" style="font-size:18px;">${imp.first}</div></div>
+        <div class="metric" style="flex:1;min-width:80px;"><div class="metric-l">End</div><div class="metric-v" style="font-size:18px;">${imp.last}</div></div>
+        <div class="metric" style="flex:1;min-width:80px;"><div class="metric-l">Peak</div><div class="metric-v g" style="font-size:18px;">${imp.peak} <span style="font-size:11px;font-family:'DM Sans'">Wk${imp.peakWeek}</span></div></div>
+      </div>
+      <div class="report-section">
+        <div class="report-section-title">What drove improvement</div>
+        ${reasonsHtml}
+      </div>
+    </div>`;
+  }).join("");
+
+  el.innerHTML=`
+    <div class="phase-tabs">${phaseTabs}</div>
+    <div class="alert">📋 ${phase.label} report — covering weeks ${startWeek} to ${endWeek}. ${users.length} participant${users.length!==1?"s":""} tracked.</div>
+    ${cards}`;
+}
+
+function setPhase(i){activePhase=i;renderReport();}
+
+/* ══ ACTIONS ══ */
+function setUser(){
+  const n=document.getElementById("name-in")?.value?.trim();
+  const b=document.getElementById("batch-in")?.value?.trim();
+  if(!n)return;
+  S.user=n; S.batch=b||"";
+  ss("li_user2",n); ss("li_batch",b||"");
+  if(!S.data[n])S.data[n]={};
+  if(b)S.data[n]._batch=b;
+  save(); render();
+}
+function changeUser(){S.user=null;ss("li_user2",null);render();}
+function toggleHabit(hi){
+  if(!S.user)return;
+  const today=new Date().getDay();
+  const w=wd(S.user,S.week);
+  if(!w.days[today])w.days[today]=[];
+  w.days[today][hi]=w.days[today][hi]?0:1;
+  save(); renderLog();
+}
+function toggleBonus(key){
+  if(!S.user)return;
+  const w=wd(S.user,S.week);
+  w.bonus[key]=!w.bonus[key];
+  save(); renderLog();
+}
+
+load();
+</script>
+</body>
+</html>
